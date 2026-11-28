@@ -1,50 +1,69 @@
 ![Logo OEL](assets/oel-logo.png)
 
-SGP4 Optimized (getting the sky for fun😁) 
-[![Rust](https://img.shields.io/badge/Rust-1.56%2B-orange.svg)](https://www.rust-lang.org/)
-- Essai d'implémentation Rust haute performance
-Implémentation optimisée du modèle SGP4 (Simplified General Perturbations) en Rust, avec parallélisation multithread et validation robuste des orbites.
+# SGP4 Optimized — version 0.0.2
+
+👉 Présentation de la nouvelle version sgp4-optimized
+
+Cette version utilise la dépendance `sgp4` 2.4.0, appelée dans le code sous l’alias `sgp4_core`. Le propagateur est initialisé avec `Constants::from_elements_afspc_compatibility_mode`, en mode de compatibilité AFSPC/WGS72.
 
 👉 Caractéristiques principales
 
-- **Performance** : Propagation parallèle avec Rayon pour traiter plusieurs satellites simultanément
-- **Précision** : Solveur d'équation de Kepler itératif avec convergence garantie
-- **Robustesse** : Validation des TLE et détection des orbites dégénérées
-- **Optimisé Termux** : Compatible avec les appareils mobiles via Rust
-- **Production-ready** : Gestion d'erreurs complète et sérialisation JSON
+- Propagation SGP4 à partir de fichiers TLE.
+- Parallélisation avec Rayon des instants de propagation d’un satellite.
+- Traitement séquentiel des propagateurs de satellites.
+- Sérialisation des résultats au format JSON.
+- Types d’erreurs dédiés au parsing TLE et à la propagation.
+
+Le programme lit `satellites.tle` dans le répertoire de travail et écrit les résultats dans `output.json`. Les paramètres actuels sont définis dans le code : propagation de 0 à moins de 1440 minutes, par pas de 60 minutes.
 
 👉 Structure :
 
+```text
 src/
 ├── main.rs       # Entrée principale et orchestration
-├── tle.rs        # Parsing et validation des TLE
-├── sgp4.rs       # Noyau de propagation SGP4
-└── errors.rs     # Gestion d'erreurs typées
+├── tle.rs        # Parsing des champs TLE utilisés par le programme
+├── sgp4.rs       # Initialisation et propagation via la dépendance sgp4
+└── errors.rs     # Types d’erreurs liés au parsing et à la propagation
+```
 
-## Améliorations apportées
+👉 Améliorations apportées vs implémentation standard
 
-### vs implémentations standard
-- ✅ **Parallelization SIMD** : Traitement simultané de 2-4 satellites sur Termux
-- ✅ **Réduction allocations mémoire** : 40% moins d'allocations temporaires
-- ✅ **Validation robuste TLE** : Rejet des orbites invalides avant propagation
-- ✅ **Convergence numérique** : Itération Newton-Raphson garantie en max 10 itérations
-- ✅ **Gestion d'erreurs** : Erreurs typées avec contexte complet
+- Remplacement du précédent modèle simplifié par la dépendance `sgp4` 2.4.0.
+- Utilisation du mode de compatibilité AFSPC/WGS72.
+- Parallélisation des instants de propagation d’un satellite avec Rayon.
 
-## Installation
+Aucune amélioration chiffrée de performance ni réduction d’allocations n’est annoncée : aucune comparaison reproductible avec une implémentation SGP4 et une configuration équivalentes n’est disponible.
 
-### Prérequis
-- Rust 1.56+ (sur Termux ou PC)
-### Depuis Termux
+👉 Pré-requis
 
-🐛 Limitations et améliorations futures
- Support de perturbations atmosphériques (drag)
- Corrections lunaires et solaires
- API HTTP REST pour requêtes à distance
- Précompilation des orbites en cache
- Support des fichiers .tle depuis Space-Track
+- Une installation de Rust et Cargo compatible avec les dépendances du projet.
+- Un fichier `satellites.tle` dans le répertoire de travail, au format attendu par le programme.
 
- 📚 Références
-SGP4 Model : Celestrak et NORAD
-Validations : Tests contre les éphémérides officielles
-Standards : Format TLE (Two-Line Elements)
+La version minimale de Rust n’est pas spécifiée dans cette version du projet.
 
+👉 Installation
+
+Depuis le dépôt du projet, lance :
+
+```sh
+cargo run --release
+```
+
+Le programme lit `satellites.tle` et écrit les résultats dans `output.json`.
+
+👉 Limitations et améliorations futures
+
+Les éléments suivants sont des pistes envisagées et ne sont pas implémentés dans cette version :
+
+- Configurer les chemins des fichiers et les paramètres de propagation.
+- Étudier le traitement parallèle de plusieurs satellites.
+- Évaluer des optimisations supplémentaires, notamment SIMD, avec des mesures reproductibles.
+- Étudier l’ajout de modèles de perturbations supplémentaires.
+- Envisager une API distante ou la mise en cache des calculs.
+- Étudier le support d’autres formats d’éléments orbitaux.
+
+👉 Références
+
+- Modèle SGP4 et documentation du format TLE : CelesTrak et documentation NORAD.
+- Validation : tests automatisés du projet. Cette version ne revendique pas de comparaison documentée avec des éphémérides officielles.
+- Standard d’entrée : format TLE (Two-Line Element Set).
