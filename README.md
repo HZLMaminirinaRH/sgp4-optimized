@@ -1,3 +1,5 @@
+![Logo OEL](assets/oel-logo.png)
+
 SGP4 Optimized (getting the sky for fun😁) 
 [![Rust](https://img.shields.io/badge/Rust-1.56%2B-orange.svg)](https://www.rust-lang.org/)
 - Essai d'implémentation Rust haute performance
