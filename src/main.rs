@@ -1,13 +1,9 @@
 use std::fs;
 use std::time::Instant;
 
-mod errors;
-mod sgp4;
-mod tle;
-
-use errors::SGP4Error;
-use sgp4::{PropagationState, SGP4Propagator};
-use tle::TLE;
+use sgp4_re_optimised_hzlmaminirinarh::{
+    parse_tle_file, propagate_batch, PropagationState, SGP4Error, SGP4Propagator,
+};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let tle_content = fs::read_to_string("satellites.tle")?;
@@ -35,45 +31,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     save_results(&results)?;
 
     Ok(())
-}
-
-fn parse_tle_file(content: &str) -> Result<Vec<TLE>, SGP4Error> {
-    let mut tles = Vec::new();
-    let lines: Vec<&str> = content.lines().collect();
-
-    let mut i = 0;
-    while i + 2 < lines.len() {
-        let name = lines[i].trim();
-        let line1 = lines[i + 1];
-        let line2 = lines[i + 2];
-
-        tles.push(TLE::from_lines(name, line1, line2)?);
-        i += 3;
-    }
-
-    Ok(tles)
-}
-
-fn propagate_batch(
-    propagators: &[SGP4Propagator],
-    start_minutes: f64,
-    end_minutes: f64,
-    step_minutes: f64,
-) -> Result<Vec<PropagationState>, SGP4Error> {
-    use rayon::prelude::*;
-
-    let mut all_states = Vec::new();
-    let times: Vec<f64> = (0..((end_minutes - start_minutes) / step_minutes) as i32)
-        .map(|i| start_minutes + i as f64 * step_minutes)
-        .collect();
-
-    for propagator in propagators {
-        let states: Result<Vec<_>, SGP4Error> =
-            times.par_iter().map(|&t| propagator.propagate(t)).collect();
-        all_states.extend(states?);
-    }
-
-    Ok(all_states)
 }
 
 fn save_results(states: &[PropagationState]) -> Result<(), Box<dyn std::error::Error>> {

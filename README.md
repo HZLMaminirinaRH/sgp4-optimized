@@ -71,3 +71,33 @@ Les éléments suivants sont des pistes envisagées et ne sont pas implémentés
 ## Versions prises en charge pour la sécurité
 
 Les versions `0.0.1` et `0.0.2` reçoivent des mises à jour de sécurité.
+
+## API Rust locale
+
+Le dépôt fournit une bibliothèque Rust en plus du programme en ligne de commande. Les exports publics sont accessibles à la racine du crate :
+
+- `TLE`, `SGP4Propagator`, `PropagationState` et `SGP4Error` ;
+- `parse_tle_file` pour analyser un texte composé de blocs TLE de trois lignes ;
+- `propagate_batch` pour calculer des états à plusieurs offsets.
+
+Exemple d’utilisation depuis un autre crate Rust :
+
+```rust
+use sgp4_re_optimised_hzlmaminirinarh::{
+    parse_tle_file, propagate_batch, SGP4Propagator,
+};
+
+fn calculate(tle_text: &str) -> Result<(), Box<dyn std::error::Error>> {
+    let tles = parse_tle_file(tle_text)?;
+    let propagators: Vec<SGP4Propagator> = tles
+        .iter()
+        .map(SGP4Propagator::new)
+        .collect::<Result<_, _>>()?;
+
+    let states = propagate_batch(&propagators, 0.0, 120.0, 60.0)?;
+    println!("États calculés : {}", states.len());
+    Ok(())
+}
+```
+
+`time_minutes` est un offset depuis l’époque du TLE correspondant, pas une date UTC absolue. Dans `propagate_batch`, `start_minutes` est inclus et `end_minutes` exclu ; les offsets doivent être finis, le pas strictement positif et la fin supérieure ou égale au début. La bibliothèque n’impose pas de plafond fixe au nombre d’états ; les limites pratiques dépendent de la mémoire disponible et des ressources de la machine. Une demande dont la taille n’est pas représentable ou dont la réservation mémoire échoue renvoie une erreur. La bibliothèque retourne les états en mémoire ; elle ne lit ni n’écrit de fichiers. Le binaire de `src/main.rs` réutilise cette bibliothèque.
