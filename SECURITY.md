@@ -2,11 +2,12 @@
 
 ## Supported Versions
 
-The following version of `sgp4-optimized-hzlmaminirinarh` currently receives security updates:
+The following versions of this project currently receive security updates:
 
 | Version | Supported          |
 | ------- | ------------------ |
 | 0.0.1   | :white_check_mark: |
+| 0.0.2   | :white_check_mark: |
 
 ## Reporting a Vulnerability
 

@@ -163,7 +163,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sgp4-optimized-hzlmaminirinarh"
+name = "sgp4-re-optimised-hzlmaminirinarh"
 version = "0.0.2"
 dependencies = [
  "rayon",

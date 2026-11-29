@@ -1,5 +1,5 @@
 [package]
-name = "sgp4-optimized-hzlmaminirinarh"
+name = "sgp4-re-optimised-hzlmaminirinarh"
 version = "0.0.2"
 edition = "2021"
 description = "Un propagateur SGP4 optimisé et parallélisé pour le calcul orbital de satellites"

@@ -67,3 +67,7 @@ Les éléments suivants sont des pistes envisagées et ne sont pas implémentés
 - Modèle SGP4 et documentation du format TLE : CelesTrak et documentation NORAD.
 - Validation : tests automatisés du projet. Cette version ne revendique pas de comparaison documentée avec des éphémérides officielles.
 - Standard d’entrée : format TLE (Two-Line Element Set).
+
+## Versions prises en charge pour la sécurité
+
+Les versions `0.0.1` et `0.0.2` reçoivent des mises à jour de sécurité.
